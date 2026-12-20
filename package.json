@@ -1,0 +1,16 @@
+{
+  "name": "rise-to-the-throne",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A gritty, original grand-strategy RPG set in the Vale of Ash.",
+  "scripts": {
+    "test": "node --test && playwright test",
+    "test:unit": "node --test",
+    "test:e2e": "playwright test",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
