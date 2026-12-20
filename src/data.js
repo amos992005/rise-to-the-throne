@@ -1,5 +1,6 @@
 export const SEASONS = ['Spring','Summer','Autumn','Winter'];
 export const PLAYER_HOUSE = 'House Veyne';
+export const COLORBLIND_HOUSE_COLORS = Object.freeze({'House Veyne':'#F0E442','House Ardent':'#0072B2','House Merrow':'#D55E00','House Rook':'#CC79A7','House Sable':'#009E73','House Fenwick':'#56B4E9','House Holt':'#E69F00','House Calder':'#6B6B6B'});
 export const REGIONS = [
  {id:'grayhaven',name:'Grayhaven',terrain:'Coastal',income:16,recruitment:220,owner:'House Veyne',x:-3.6,z:-2.0,marketPrice:1.1,good:'salt'},
  {id:'thornfield',name:'Thornfield',terrain:'Farmland',income:18,recruitment:260,owner:'House Merrow',x:-1.2,z:-3.0,marketPrice:.9,good:'grain'},

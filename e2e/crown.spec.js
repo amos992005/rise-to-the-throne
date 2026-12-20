@@ -109,3 +109,66 @@ test('chronicle opens a memory timeline, and version 2 saves migrate to version 
   await expect(page.locator('#modal-content')).toContainText('The Chronicle');
   await expect(page.locator('#modal-content')).toContainText('enters the Vale as minor lord');
 });
+
+test('100 free-text orders are safe in the live command box', async ({ page }) => {
+  await loadChronicle(page, createGame('Fuzz', 'lord', 'normal', 88));
+  let state = 0x4f1bbcdc;
+  const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 <>/\\' + '";:!?~`@#$%^&*()[]{}.,_-+=';
+  for (let i = 0; i < 100; i++) {
+    let text = '';
+    const length = (i * 29) % 97;
+    for (let j = 0; j < length; j++) {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      text += alphabet[state % alphabet.length];
+    }
+    await page.locator('#command-input').fill(text);
+    await page.locator('#command-form button').click();
+  }
+  await expect(page.locator('#game-shell')).toBeVisible();
+});
+
+test('keyboard region selection works; accessible settings scale text and colorblind palette; stats persist', async ({ page }) => {
+  await loadChronicle(page, createGame('Mara', 'lord', 'normal', 89));
+  await page.locator('.keyboard-map-controls summary').click();
+  await page.locator('#map-region-select').selectOption('thornfield');
+  await page.locator('#map-region-select-btn').click();
+  await expect(page.locator('#region-card')).toContainText('Thornfield');
+  await page.locator('#settings-btn').click();
+  await expect(page.locator('#settings-form')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.querySelector('.modal').contains(document.activeElement))).toBe(true);
+  await page.locator('#settings-form [name="colorblindSafe"]').check();
+  await page.locator('#settings-form [name="textScale"]').selectOption('115');
+  await page.locator('#settings-form [name="animationSpeed"]').selectOption('0.5');
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.locator('html')).toHaveCSS('zoom', '1.15');
+  const preferences = await page.evaluate(() => JSON.parse(localStorage.getItem('rise-ui-settings')));
+  expect(preferences.colorblindSafe).toBe(true);
+  expect(preferences.textScale).toBe(115);
+  await page.locator('#statistics-btn').click();
+  await expect(page.locator('#modal-content')).toContainText('Realm statistics');
+  await expect(page.locator('#modal-content')).toContainText('First Blood');
+  await expect(page.locator('#modal-content')).toContainText('Blood Endures');
+});
+
+test('player-supplied markup stays inert in character memories and chronicle views', async ({ page }) => {
+  const payload = '<img src=x onerror=alert(1)>';
+  const game = createGame(payload, 'lord', 'normal', 90);
+  await loadChronicle(page, game);
+  await page.locator('#chronicle-btn').click();
+  await expect(page.locator('#modal-content')).toContainText(payload);
+  await expect(page.locator('#modal-content img[src="x"]')).toHaveCount(0);
+  await page.locator('#modal-close').click();
+  await page.locator('#character-btn').click();
+  await expect(page.locator('#modal-content')).toContainText(payload);
+  await expect(page.locator('#modal-content img[src="x"]')).toHaveCount(0);
+});
+
+test('startup recovery boundary presents a friendly reload action', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#app-loader')).toBeHidden();
+  await expect(page.locator('#error-boundary')).toBeHidden();
+  await page.evaluate(() => window.__riseFail());
+  await expect(page.locator('#error-boundary')).toBeVisible();
+  await expect(page.locator('#error-boundary')).toContainText('Your saved game remains untouched');
+  await expect(page.locator('#reload-app')).toBeFocused();
+});
