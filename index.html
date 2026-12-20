@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111310"><meta name="description" content="Rise from nothing to the crown in a gritty, original grand-strategy RPG.">
-  <title>Rise to the Throne</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Rise to the Throne</title>
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
@@ -13,7 +12,7 @@
   <main id="game-shell" class="game-shell hidden">
     <section class="left-rail">
       <div class="season-card"><div id="season-label" class="season-label">SPRING · 1</div><div class="season-sub">THE LONG COUNT</div><button id="end-turn" class="primary-btn">End season <span>→</span></button></div>
-      <div class="ruler-card"><div class="section-caption">YOUR HOUSE</div><div class="ruler-name" id="ruler-name">—</div><div class="house-sub" id="player-origin">—</div><div class="resources"><div><span>GOLD</span><b id="gold">0</b></div><div><span>ARMY</span><b id="army">0</b></div><div><span>PRESTIGE</span><b id="prestige">0</b></div><div><span>LEGITIMACY</span><b id="legitimacy">0</b></div></div><div id="stats" class="stats"></div><div class="threshold"><span>ROAD TO THE CROWN</span><div class="progress-track"><i id="progress-bar"></i></div><small id="threshold-copy">Prestige 100 · Legitimacy 70</small></div></div>
+      <div class="ruler-card"><div class="section-caption">YOUR HOUSE</div><div class="ruler-name" id="ruler-name">—</div><div class="house-sub" id="player-origin">—</div><div class="resources"><div><span>GOLD</span><b id="gold">0</b></div><div><span>ARMY</span><b id="army">0</b></div><div><span>PRESTIGE</span><b id="prestige">0</b></div><div><span>LEGITIMACY</span><b id="legitimacy">0</b></div></div><div id="stats" class="stats"></div><div class="threshold"><span id="phase-title">ROAD TO THE CROWN</span><div class="progress-track"><i id="progress-bar"></i></div><small id="threshold-copy">Prestige 100 · Legitimacy 70</small><div id="dynasty-summary" class="dynasty-summary">Heirs · none</div></div></div>
       <div class="actions-card"><div class="section-heading"><span class="section-caption">YOUR MOVE</span><span id="action-counter" class="counter">3 / 3</span></div><div id="action-buttons" class="action-buttons"></div><form id="command-form" class="command-form"><input id="command-input" autocomplete="off" placeholder="Issue a command… e.g. recruit 200 men"><button aria-label="Send command">↗</button></form><div class="hint">Three actions each season. Commands accept plain language.</div></div>
       <div class="difficulty-line">COURT DIFFICULTY <b id="difficulty-label">NORMAL</b></div>
     </section>
