@@ -1,6 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { createGame } from '../src/engine.js';
 
+const browserErrors = new WeakMap();
+test.beforeEach(async ({ page }) => {
+  const errors = [];
+  browserErrors.set(page, errors);
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+});
+test.afterEach(async ({ page }) => {
+  expect(browserErrors.get(page) || []).toEqual([]);
+});
+
 function readyChronicle() {
   const game = createGame('Alys Veyne', 'lord', 'normal', 7);
   game.player.prestige = 100;
@@ -66,4 +77,35 @@ test('terminal screen shows the ruler summary and final score', async ({ page })
   await loadChronicle(page, game);
   await expect(page.locator('#modal-content')).toContainText('Sovereign of the Vale');
   await expect(page.locator('#modal-content')).toContainText('Score 840');
+});
+test('offline battle animation renders marching clash and casualties; tutorial advances for three seasons', async ({ page }) => {
+  const game = createGame('Mara Veyne', 'lord', 'easy', 71);
+  game.player.army = 5000;
+  await loadChronicle(page, game);
+  await expect(page.locator('#map-wrap')).toHaveClass(/map-offline/);
+  await expect(page.locator('#tutorial-card')).toContainText('SEASON 1');
+  await page.locator('#command-input').fill('attack Thornfield');
+  await page.locator('#command-form button').click();
+  await expect(page.locator('.battle-visual')).toContainText('FIELD BATTLE');
+  await expect(page.locator('.battle-casualties')).toContainText('defenders');
+  await page.locator('#end-turn').click();
+  await expect(page.locator('#tutorial-card')).toContainText('SEASON 2');
+  await page.locator('#end-turn').click();
+  await page.locator('#end-turn').click();
+  await expect(page.locator('#tutorial-card')).toBeHidden();
+});
+
+test('chronicle opens a memory timeline, and version 2 saves migrate to version 3 on load', async ({ page }) => {
+  const game = createGame('Mara Veyne', 'lord', 'normal', 72);
+  game.version = 2;
+  delete game.religion; delete game.economy; delete game.tradeRoutes; delete game.artifacts;
+  delete game.artifactQuest; delete game.dragonRumor; delete game.marriageOffers; delete game.coalitions;
+  delete game.rivalPlots; delete game.settings; delete game.tutorial; delete game.memories; delete game.player.piety;
+  game.factions = game.factions.slice(0, 3);
+  for (const region of game.regions) delete region.marketPrice;
+  await loadChronicle(page, game);
+  await expect(page.locator('#toast')).toContainText('Version 3 chronicle restored');
+  await page.locator('#chronicle-btn').click();
+  await expect(page.locator('#modal-content')).toContainText('The Chronicle');
+  await expect(page.locator('#modal-content')).toContainText('enters the Vale as minor lord');
 });

@@ -74,7 +74,7 @@ function run(seed, scenario, difficulty, maxTurns = 120) {
   } finally { Math.random = oldRandom; }
 }
 
-const starts = ['knight', 'lord', 'bastard'];
+const starts = ['knight', 'lord', 'bastard', 'exiled', 'merchant'];
 const difficulties = ['easy', 'normal', 'hard'];
 const rounds = Number(process.env.SIM_ROUNDS || 30);
 console.log(`Rise to the Throne · seeded policy simulation (${rounds} runs per start/difficulty, 120-season cap)`);
