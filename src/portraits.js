@@ -1,0 +1,12 @@
+const COLORS = ['#8c3f36', '#627d75', '#8a7650', '#695675', '#78824f', '#a3684f'];
+const HAIR = ['#29231e', '#66523b', '#b59a68', '#332c2c', '#a8a6a0', '#644138'];
+const SKIN = ['#d6a982', '#c88f70', '#edc7a0', '#b98167', '#d9b99a'];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash = text => [...String(text)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+export function portraitSvg(name='Unknown', house='House Veyne', color=null, size=96) {
+  const seed=hash(`${name}:${house}`), armor=color||COLORS[seed%COLORS.length], hair=HAIR[(seed>>>3)%HAIR.length], skin=SKIN[(seed>>>6)%SKIN.length];
+  const longHair=seed%2===0, beard=(seed>>>1)%3===0;
+  const hairBack=longHair?`<path d="M28 50 Q21 20 48 18 Q78 18 70 62 L67 84 29 83Z" fill="${hair}"/>`:'';
+  const hairTop=`<path d="M27 43 Q24 17 48 18 Q73 17 71 46 L63 40 Q49 32 36 42 L29 50Z" fill="${hair}"/>`;
+  return `<svg class="portrait-svg" width="${size}" height="${size}" viewBox="0 0 96 112" role="img" aria-label="Portrait of ${esc(name)}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg-${seed}" x2="0" y2="1"><stop stop-color="${armor}"/><stop offset="1" stop-color="#171916"/></linearGradient><linearGradient id="steel-${seed}" x2="0" y2="1"><stop stop-color="#b6aa8c"/><stop offset="1" stop-color="#504e46"/></linearGradient></defs><rect x="2" y="2" width="92" height="108" rx="44" fill="url(#bg-${seed})" stroke="#c6a96b" stroke-width="2"/><path d="M8 106 Q13 75 35 72 L48 82 62 72 Q86 76 90 106Z" fill="url(#steel-${seed})"/><path d="M31 73 48 86 65 73 60 104H36Z" fill="${armor}"/><path d="M40 66h16v17l-8 8-8-8Z" fill="${skin}"/><ellipse cx="48" cy="48" rx="21" ry="27" fill="${skin}"/>${hairBack}<path d="M31 47 Q35 44 40 47" fill="none" stroke="#3d302a" stroke-width="2"/><path d="M56 47 Q62 44 66 47" fill="none" stroke="#3d302a" stroke-width="2"/><ellipse cx="39" cy="51" rx="2" ry="1.6" fill="#29231e"/><ellipse cx="60" cy="51" rx="2" ry="1.6" fill="#29231e"/><path d="M48 50 46 61 50 62" fill="none" stroke="#9e6957" stroke-width="1.5"/><path d="M41 68 Q48 72 56 67" fill="none" stroke="#774d47" stroke-width="2"/>${beard?`<path d="M33 61 Q36 78 48 80 Q61 77 64 60 Q57 67 48 66 Q39 68 33 61Z" fill="${hair}"/>`:''}${hairTop}<path d="M20 96h56" stroke="#dbc17b" stroke-width="2"/><path d="M48 89 52 96 48 103 44 96Z" fill="#dbc17b"/><title>${esc(name)} of ${esc(house)}</title></svg>`;
+}
