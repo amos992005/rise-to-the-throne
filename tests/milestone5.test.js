@@ -15,7 +15,7 @@ test('100 randomized free-text inputs never make command parsing throw',()=>{
 test('simultaneous wars remain independent through peace and seasonal updates',()=>{
  const g=createGame('Mara','lord');assert.equal(act(g,'declare_war',{house:'House Rook'}).ok,true);assert.equal(act(g,'declare_war',{house:'House Sable'}).ok,true);assert.deepEqual(new Set(g.player.wars),new Set(['House Rook','House Sable']));assert.equal(act(g,'peace',{house:'House Rook',terms:{gold:0}}).ok,true);assert.deepEqual(g.player.wars,['House Sable']);advanceSeason(g);assert.ok((g.player.warExhaustion['House Sable']||0)>=1);assert.equal(g.player.wars.includes('House Rook'),false);
 });
-test('a siege survives a version 3 save/load and resolves after restoration',()=>{
+test('a siege survives a version 4 save/load and resolves after restoration',()=>{
  const g=createGame('Mara','lord');g.player.army=4000;const target=g.regions.find(r=>r.owner==='House Merrow');assert.equal(act(g,'siege',{region:target.id}).ok,true);const before=g.sieges[target.id].garrison;saveGame(g);const restored=loadGame();assert.equal(restored.sieges[target.id].garrison,before);assert.equal(restored.regions.find(r=>r.id===target.id).siege,true);restored.sieges[target.id].food=0;restored.sieges[target.id].garrison=1;advanceSeason(restored);assert.equal(restored.regions.find(r=>r.id===target.id).owner,restored.player.house);assert.equal(restored.sieges[target.id],undefined);assert.equal(restored.conquests,1);
 });
 test('full regional control ends in victory without empty-target crashes',()=>{
